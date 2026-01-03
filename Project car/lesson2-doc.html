@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>บทที่ 1 : เอกสารการเรียน</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap');
+
+body{
+  margin:0;
+  font-family:'Prompt',sans-serif;
+  background:linear-gradient(135deg,#89C5FF,#5A7DFF,#4A5CFF);
+  color:white;
+}
+
+.container{
+  max-width:1100px;
+  margin:25px auto;
+  background:rgba(255,255,255,0.18);
+  padding:28px;
+  border-radius:30px;
+  backdrop-filter:blur(15px);
+}
+
+/* ===== Header ===== */
+.header{
+  text-align:center;
+  margin-bottom:18px;
+}
+
+.header h1{
+  font-size:34px;
+  margin-bottom:6px;
+}
+
+.header p{
+  opacity:0.9;
+}
+
+/* ===== Slider ===== */
+.slider-wrapper{
+  position:relative;
+  border-radius:28px;
+  background:white;
+  box-shadow:0 14px 35px rgba(0,0,0,0.35);
+  overflow:hidden;
+}
+
+.slider{
+  display:flex;
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+}
+
+.slide{
+  min-width:100%;
+  scroll-snap-align:start;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#111;
+  position:relative;
+}
+
+.slide img{
+  max-width:100%;
+  max-height:100%;
+  transition:transform 0.35s ease;
+  cursor:zoom-in;
+}
+
+/* zoom */
+.slide img.zoomed{
+  transform:scale(2);
+  cursor:zoom-out;
+}
+
+/* Page indicator */
+.page{
+  position:absolute;
+  bottom:16px;
+  right:20px;
+  background:rgba(0,0,0,0.65);
+  color:white;
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:14px;
+}
+
+/* Arrows */
+.arrow{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  background:rgba(0,0,0,0.55);
+  color:white;
+  border:none;
+  font-size:28px;
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  cursor:pointer;
+  z-index:10;
+}
+
+.arrow.left{ left:16px; }
+.arrow.right{ right:16px; }
+
+/* Bottom buttons */
+.btn-area{
+  text-align:center;
+  margin-top:22px;
+}
+
+.btn{
+  padding:14px 36px;
+  background:white;
+  color:#4A5CFF;
+  border:none;
+  border-radius:28px;
+  font-size:19px;
+  font-weight:600;
+  cursor:pointer;
+  margin:10px;
+  transition:0.3s;
+}
+
+.btn:hover{
+  transform:scale(1.08);
+  box-shadow:0 10px 22px rgba(0,0,0,0.3);
+}
+
+/* Hide scrollbar */
+.slider::-webkit-scrollbar{ display:none; }
+
+/* Mobile */
+@media(max-width:768px){
+  .header h1{ font-size:28px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>🚗 บทที่ 2 : รถยนต์
+</h1>
+    <p>ปัดซ้าย–ขวา | แตะรูปเพื่อซูม</p>
+  </div>
+
+  <div class="slider-wrapper">
+    <button class="arrow left" onclick="prevSlide()">‹</button>
+    <button class="arrow right" onclick="nextSlide()">›</button>
+
+    <div class="slider" id="slider">
+      <div class="slide"><img src="images/001.png" onclick="toggleZoom(this)"><div class="page">1 / 1</div></div>
+      <div class="slide"><img src="images/002.png" onclick="toggleZoom(this)"><div class="page">2 / 2</div></div>
+      <div class="slide"><img src="images/003.png" onclick="toggleZoom(this)"><div class="page">3 / 3</div></div>
+      <div class="slide"><img src="images/004.png" onclick="toggleZoom(this)"><div class="page">4 / 4</div></div>
+      <div class="slide"><img src="images/005.png" onclick="toggleZoom(this)"><div class="page">5 / 5</div></div>
+      <div class="slide"><img src="images/006.png" onclick="toggleZoom(this)"><div class="page">6 / 6</div></div>
+      <div class="slide"><img src="images/007.png" onclick="toggleZoom(this)"><div class="page">7 / 7</div></div>
+    </div>
+  </div>
+
+  <div class="btn-area">
+    <button class="btn" onclick="location.href='menu-lesson1.html'">🔙 กลับหน้าเมนูหลัก</button>
+    <button class="btn" onclick="location.href='posttest.html'"> ทำแบบทดสอบหลังเรียน</button>
+  </div>
+
+</div>
+
+<script>
+const slider = document.getElementById('slider');
+
+function nextSlide(){
+  slider.scrollBy({ left: slider.offsetWidth, behavior:'smooth' });
+}
+
+function prevSlide(){
+  slider.scrollBy({ left: -slider.offsetWidth, behavior:'smooth' });
+}
+
+function toggleZoom(img){
+  // ปิดซูมรูปอื่นก่อน
+  document.querySelectorAll('.slide img').forEach(i=>{
+    if(i !== img) i.classList.remove('zoomed');
+  });
+  img.classList.toggle('zoomed');
+}
+</script>
+
+</body>
+</html>

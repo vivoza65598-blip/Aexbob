@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บทที่ 1 : กฎจราจร (วิดีโอ) - DRIVE-E</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* ปรับโทนสีให้ดูหรูขึ้น */
+            --bg-deep: #0f172a;
+            --accent-blue: #38bdf8;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        body {
+            /* ใช้พื้นหลัง Deep Blue เพื่อให้วิดีโอโดดเด่น */
+            background: radial-gradient(circle at top left, #1e293b, #0f172a);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #f8fafc;
+            opacity: 0; /* สำหรับ Fade-in */
+            transition: opacity 0.8s ease;
+        }
+
+        body.loaded {
+            opacity: 1;
+        }
+
+        /* เอฟเฟกต์แสงฟุ้งด้านหลัง */
+        .glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.1) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(50px);
+        }
+
+        .glass-container {
+            background: var(--glass);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 45px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 900px;
+            padding: 60px 40px;
+            text-align: center;
+            transform: translateY(20px);
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.loaded .glass-container {
+            transform: translateY(0);
+        }
+
+        .header-title {
+            font-size: clamp(24px, 5vw, 34px);
+            font-weight: 600;
+            margin-bottom: 40px;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ปรับปรุงกรอบวิดีโอให้ดูเป็น Gadget ทันสมัย */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 28px;
+            overflow: hidden;
+            background: #000;
+            border: 4px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+            line-height: 0;
+        }
+
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+            outline: none;
+        }
+
+        /* ส่วนปุ่มกดยกเครื่องใหม่ */
+        .footer-actions {
+            margin-top: 50px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 16px 35px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        /* ปุ่มกลับ: สไตล์โปร่งแสงหรูๆ */
+        .btn-back {
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transform: translateY(-5px);
+        }
+
+        /* ปุ่ม Quiz: สไตล์ Blue Glow */
+        .btn-quiz {
+            background: var(--accent-blue);
+            color: #0f172a;
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.3);
+            border: none;
+        }
+
+        .btn-quiz:hover {
+            background: #7dd3fc;
+            box-shadow: 0 15px 35px rgba(56, 189, 248, 0.5);
+            transform: translateY(-5px) scale(1.03);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .glass-container { padding: 40px 20px; }
+            .footer-actions { flex-direction: column; }
+            .btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow" style="top: 10%; left: 10%;"></div>
+    <div class="glow" style="bottom: 10%; right: 10%;"></div>
+
+    <div class="glass-container">
+        <h1 class="header-title">
+            <span style="font-size: 40px; vertical-align: middle; margin-right: 10px;">🚦</span>
+            บทที่ 1 : กฎจราจรพื้นฐาน
+        </h1>
+
+        <div class="video-wrapper">
+            <video id="myVideo" controls playsinline>
+                <source src="./vdo/lesson1-video.mp4" type="video/mp4">
+                เบราว์เซอร์ของคุณไม่รองรับการเล่นวิดีโอ
+            </video>
+        </div>
+
+        <div class="footer-actions">
+            <a href="menu-lesson1.html" class="btn btn-back" onclick="nav(event, this.href)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                กลับเมนูหลัก
+            </a>
+            <a href="posttes-traffic .html" class="btn btn-quiz" onclick="nav(event, this.href)">
+                📝 แบบทดสอบหลังเรียน
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // เมื่อโหลดหน้าเว็บเสร็จ
+        window.onload = function() {
+            document.body.classList.add('loaded');
+        };
+
+        // ฟังก์ชัน Smooth Navigation
+        function nav(e, url) {
+            e.preventDefault();
+            document.body.style.opacity = '0';
+            setTimeout(() => {
+                window.location.href = url;
+            }, 500);
+        }
+    </script>
+</body>
+</html>

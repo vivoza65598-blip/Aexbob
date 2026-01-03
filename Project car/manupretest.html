@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบก่อนเรียน - DRIVE-E</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+/* ===== 1. Base & Entry Animation ===== */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Prompt',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    overflow-x:hidden;
+    /* เริ่มต้นด้วยการซ่อนเพื่อทำ Seamless Transition */
+    opacity: 0;
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1a1a2e);
+    background-size: 400% 400%;
+    animation: bgFlow 15s ease infinite;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding: 20px;
+}
+
+body.loaded {
+    opacity: 1;
+}
+
+@keyframes bgFlow{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+/* แสงสีฟุ้งๆ ด้านหลัง */
+.glow-bg {
+    position: absolute;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, rgba(74, 108, 247, 0.15) 0%, rgba(0,0,0,0) 70%);
+    top: -20%;
+    right: -10%;
+    filter: blur(80px);
+    z-index: 0;
+}
+
+.particle{
+    position:absolute;
+    width:4px;
+    height:4px;
+    background:rgba(255,255,255,0.4);
+    border-radius:50%;
+    animation:floatUp 10s linear infinite;
+    z-index: 1;
+}
+
+@keyframes floatUp{
+    from{transform:translateY(110vh);opacity:.6}
+    to{transform:translateY(-10vh);opacity:0}
+}
+
+/* ===== 2. Responsive Container ===== */
+.container{
+    position:relative;
+    z-index: 10;
+    width:100%;
+    max-width:620px;
+    padding: 60px 30px;
+    text-align:center;
+    background:rgba(255, 255, 255, 0.06);
+    backdrop-filter:blur(25px);
+    -webkit-backdrop-filter:blur(25px);
+    border-radius:40px;
+    border:1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    /* อนิเมชั่นเลื่อนขึ้นเบาๆ */
+    transform: translateY(30px);
+    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.loaded .container {
+    transform: translateY(0);
+}
+
+h1{
+    font-size: clamp(32px, 8vw, 46px); /* ปรับขนาดตามหน้าจอ */
+    font-weight: 800;
+    margin-bottom:40px;
+    background: linear-gradient(to right, #fff, #a5b4fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ===== 3. Menu Item & Interaction ===== */
+.menu-box{
+    margin: 15px 0;
+    padding: 25px;
+    font-size: clamp(18px, 4vw, 24px);
+    font-weight:600;
+    border-radius:24px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    cursor:pointer;
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.menu-box:hover{
+    transform:translateY(-6px) scale(1.02);
+    background:rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.4);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+}
+
+/* เอฟเฟกต์ตอนกดปุ่ม (Active) */
+.menu-box:active {
+    transform: scale(0.95);
+    background: rgba(255, 255, 255, 0.2);
+    transition: transform 0.1s ease;
+}
+
+/* ===== 4. Back Button (เด่นขึ้นและสมูท) ===== */
+.back-btn{
+    margin-top:40px;
+    padding:16px 40px;
+    font-size: 16px;
+    font-weight:600;
+    border:none;
+    border-radius:50px;
+    cursor:pointer;
+    background: rgba(255,255,255,0.05);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    width: 100%; /* ให้เต็มจอเล็ก */
+    max-width: 250px;
+}
+
+.back-btn:hover{
+    transform:translateY(-3px);
+    background: white;
+    color:#1a1a2e;
+    box-shadow: 0 10px 20px rgba(255,255,255,0.1);
+    border-color: white;
+}
+
+.back-btn:active {
+    transform: scale(0.95);
+}
+
+/* สำหรับมือถือเล็กพิเศษ */
+@media (max-width: 400px) {
+    .container { padding: 40px 20px; }
+    .menu-box { padding: 20px 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow-bg"></div>
+
+<div class="container">
+    <h1>แบบทดสอบก่อนเรียน</h1>
+
+    <div class="menu-box" onclick="nav('Pretest-traffic.html')">
+        <span>🚦</span> กฎจราจร
+    </div>
+
+    <div class="menu-box" onclick="nav('pretest-car.html')">
+        <span>🚗</span> รถยนต์
+    </div>
+
+    <div class="menu-box" onclick="nav('pretest-motorcycle.html')">
+        <span>🏍️</span> รถมอเตอร์ไซค์
+    </div>
+
+    <button class="back-btn" onclick="nav('menu.html')">
+        ← กลับเมนูหลัก
+    </button>
+</div>
+
+<script>
+// สร้าง Particle
+for(let i=0;i<20;i++){
+    let p=document.createElement("div");
+    p.className="particle";
+    p.style.left=Math.random()*100+"vw";
+    p.style.animationDuration=8+Math.random()*8+"s";
+    p.style.opacity=Math.random()*0.5;
+    document.body.appendChild(p);
+}
+
+// เมื่อโหลดเสร็จให้แสดงตัวนุ่มๆ
+window.onload = function() {
+    document.body.classList.add('loaded');
+};
+
+// ฟังก์ชันนำทางแบบมี Seamless Transition (จางออกก่อนไปหน้าใหม่)
+function nav(url) {
+    document.body.style.opacity = '0';
+    document.body.style.transform = 'scale(1.02)';
+    
+    setTimeout(() => {
+        window.location.href = url;
+    }, 450); 
+}
+</script>
+
+</body>
+</html>

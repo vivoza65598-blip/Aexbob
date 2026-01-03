@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบหลังเรียน : กฎจราจร</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@200;300;400;600;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Prompt', sans-serif;
+    background: radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 100%);
+    background-attachment: fixed;
+    margin: 0;
+    color: white;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* แสง Aurora พลิ้วไหว */
+.aurora {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: -1;
+    overflow: hidden;
+    filter: blur(100px);
+}
+.aurora div {
+    position: absolute;
+    width: 450px; height: 450px;
+    border-radius: 50%;
+}
+.aurora-1 { background: rgba(56, 189, 248, 0.12); top: -100px; left: -100px; animation: drift 20s infinite alternate; }
+.aurora-2 { background: rgba(139, 92, 246, 0.12); bottom: -100px; right: -100px; animation: drift 25s infinite alternate-reverse; }
+
+@keyframes drift { from { transform: translate(0,0); } to { transform: translate(120px, 120px); } }
+
+.container {
+    max-width: 850px;
+    margin: 60px auto;
+    padding: 50px 40px;
+    background: rgba(30, 41, 59, 0.4);
+    border-radius: 40px;
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+}
+
+h2 {
+    text-align: center;
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 50px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #fff 30%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.question {
+    margin-bottom: 45px;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.question:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(56, 189, 248, 0.3);
+}
+
+h3 {
+    font-size: 22px;
+    font-weight: 400;
+    margin-bottom: 25px;
+    color: #f1f5f9;
+}
+
+/* ปรับเป็น 2 คอลัมน์ให้ดูโปรขึ้น */
+.option-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.option {
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    font-size: 17px;
+    font-weight: 300;
+    position: relative;
+    overflow: hidden;
+}
+
+.option:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #38bdf8;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.option.selected {
+    background: rgba(56, 189, 248, 0.15) !important;
+    border: 2px solid #38bdf8 !important;
+    color: #38bdf8;
+    font-weight: 600;
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.25);
+}
+
+.option.selected::after {
+    content: '✓';
+    position: absolute;
+    right: 20px;
+    font-weight: bold;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 22px;
+    margin-top: 40px;
+    border: none;
+    border-radius: 22px;
+    font-size: 20px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #38bdf8, #8b5cf6);
+    color: white;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    box-shadow: 0 20px 40px rgba(56, 189, 248, 0.3);
+}
+
+.submit-btn:hover {
+    transform: translateY(-5px) scale(1.01);
+    box-shadow: 0 25px 50px rgba(56, 189, 248, 0.5);
+    filter: brightness(1.1);
+}
+
+.back-btn {
+    display: block;
+    margin: 30px auto 0;
+    color: rgba(255,255,255,0.4);
+    text-decoration: none;
+    font-size: 15px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.back-btn:hover { color: #fff; }
+
+@media (max-width: 600px) {
+    .option-grid { grid-template-columns: 1fr; }
+    .container { padding: 35px 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="aurora">
+    <div class="aurora-1"></div>
+    <div class="aurora-2"></div>
+</div>
+
+<div class="container">
+    <h2>🚦 Post-test: กฎจราจร</h2>
+
+    <!-- 1 -->
+<div class="question" data-answer="2">
+<h3>1. ก่อนออกรถควรตรวจอะไรเป็นอันดับแรก?</h3>
+<div class="option">1) เครื่องเสียง</div>
+<div class="option">2) เบรกและเข็มขัดนิรภัย</div>
+<div class="option">3) แอร์</div>
+<div class="option">4) ความเร็ว</div>
+</div>
+
+<!-- 2 -->
+<div class="question" data-answer="1">
+<h3>2. เข็มขัดนิรภัยมีประโยชน์อย่างไร?</h3>
+<div class="option">1) ลดการบาดเจ็บ</div>
+<div class="option">2) ใส่เพื่อไม่โดนปรับ</div>
+<div class="option">3) ใส่เฉพาะทางไกล</div>
+<div class="option">4) ไม่จำเป็น</div>
+</div>
+
+<!-- 3 -->
+<div class="question" data-answer="3">
+<h3>3. ไฟจราจรสีแดงหมายถึง?</h3>
+<div class="option">1) ไปต่อได้</div>
+<div class="option">2) ชะลอ</div>
+<div class="option">3) หยุดรถ</div>
+<div class="option">4) เลี้ยวได้</div>
+</div>
+
+<!-- 4 -->
+<div class="question" data-answer="4">
+<h3>4. ป้ายวงกลมขอบแดงหมายถึง?</h3>
+<div class="option">1) ป้ายเตือน</div>
+<div class="option">2) ป้ายแนะนำ</div>
+<div class="option">3) ป้ายบังคับ</div>
+<div class="option">4) ป้ายห้าม</div>
+</div>
+
+<!-- 5 -->
+<div class="question" data-answer="2">
+<h3>5. ควรใช้ไฟเลี้ยวก่อนเลี้ยวกี่เมตร?</h3>
+<div class="option">1) ทันที</div>
+<div class="option">2) ล่วงหน้าประมาณ 30 เมตร</div>
+<div class="option">3) หลังเลี้ยว</div>
+<div class="option">4) ไม่จำเป็น</div>
+</div>
+
+<!-- 6 -->
+<div class="question" data-answer="1">
+<h3>6. ทางม้าลายควรทำอย่างไร?</h3>
+<div class="option">1) หยุดให้คนข้าม</div>
+<div class="option">2) บีบแตร</div>
+<div class="option">3) เร่งผ่าน</div>
+<div class="option">4) เปิดไฟสูง</div>
+</div>
+
+<!-- 7 -->
+<div class="question" data-answer="3">
+<h3>7. เมื่อฝนตกถนนลื่นควร?</h3>
+<div class="option">1) เร่งเครื่อง</div>
+<div class="option">2) เปิดไฟสูง</div>
+<div class="option">3) ลดความเร็ว</div>
+<div class="option">4) ขับชิดคันหน้า</div>
+</div>
+
+<!-- 8 -->
+<div class="question" data-answer="2">
+<h3>8. ระยะห่างที่ปลอดภัยควร?</h3>
+<div class="option">1) 1 เมตร</div>
+<div class="option">2) 2–3 วินาที</div>
+<div class="option">3) ชิดคันหน้า</div>
+<div class="option">4) แล้วแต่สถานการณ์</div>
+</div>
+
+<!-- 9 -->
+<div class="question" data-answer="4">
+<h3>9. ไฟฉุกเฉินใช้เมื่อใด?</h3>
+<div class="option">1) เปลี่ยนเลน</div>
+<div class="option">2) เลี้ยว</div>
+<div class="option">3) ฝนตก</div>
+<div class="option">4) รถเสีย/เหตุฉุกเฉิน</div>
+</div>
+
+<!-- 10 -->
+<div class="question" data-answer="1">
+<h3>10. ควรตรวจลมยางเมื่อใด?</h3>
+<div class="option">1) ก่อนใช้งาน</div>
+<div class="option">2) หลังขับ</div>
+<div class="option">3) ตอนฝนตก</div>
+<div class="option">4) ไม่จำเป็น</div>
+</div>
+
+<!-- 11 -->
+<div class="question" data-answer="3">
+<h3>11. เส้นทึบกลางถนนหมายถึง?</h3>
+<div class="option">1) แซงได้</div>
+<div class="option">2) ชิดซ้าย</div>
+<div class="option">3) ห้ามแซง</div>
+<div class="option">4) ให้จอด</div>
+</div>
+
+<!-- 12 -->
+<div class="question" data-answer="2">
+<h3>12. การใช้โทรศัพท์ขณะขับรถ?</h3>
+<div class="option">1) ปลอดภัย</div>
+<div class="option">2) อันตรายและผิดกฎหมาย</div>
+<div class="option">3) ทำได้ถ้ารีบ</div>
+<div class="option">4) ไม่เป็นไร</div>
+</div>
+
+<!-- 13 -->
+<div class="question" data-answer="4">
+<h3>13. เมื่อเห็นรถพยาบาลควร?</h3>
+<div class="option">1) ขับต่อ</div>
+<div class="option">2) แซง</div>
+<div class="option">3) หยุดกลางถนน</div>
+<div class="option">4) หลบให้ทาง</div>
+</div>
+
+<!-- 14 -->
+<div class="question" data-answer="1">
+<h3>14. ไฟหน้าใช้เมื่อใด?</h3>
+<div class="option">1) กลางคืนหรือทัศนวิสัยต่ำ</div>
+<div class="option">2) เฉพาะฝนตก</div>
+<div class="option">3) กลางวันเท่านั้น</div>
+<div class="option">4) ไม่จำเป็น</div>
+</div>
+
+<!-- 15 -->
+<div class="question" data-answer="2">
+<h3>15. ควรปฏิบัติอย่างไรเมื่อเข้าโค้ง?</h3>
+<div class="option">1) เร่งเครื่อง</div>
+<div class="option">2) ลดความเร็วก่อนเข้าโค้ง</div>
+<div class="option">3) เบรกกลางโค้ง</div>
+<div class="option">4) ปล่อยพวงมาลัย</div>
+</div>
+
+    <button class="submit-btn" onclick="checkAnswers()">ส่งคำตอบและดูผลคะแนน</button>
+    <a href="menu.html" class="back-btn">⬅ กลับสู่หน้าหลัก</a>
+</div>
+
+<script>
+document.querySelectorAll(".question").forEach(q => {
+    const options = q.querySelectorAll(".option");
+    options.forEach(o => {
+        o.onclick = () => {
+            options.forEach(op => op.classList.remove("selected"));
+            o.classList.add("selected");
+        }
+    });
+});
+
+function checkAnswers() {
+    const questions = document.querySelectorAll(".question");
+    let score = 0;
+    let answered = 0;
+
+    questions.forEach(q => {
+        const selected = q.querySelector(".selected");
+        if(selected) {
+            answered++;
+            const options = q.querySelectorAll(".option");
+            if([...options].indexOf(selected) + 1 == q.dataset.answer) score++;
+        }
+    });
+
+    if(answered < questions.length) {
+        alert("ตอบคำถามให้ครบทุกข้อก่อนส่งนะครับ");
+        return;
+    }
+
+    localStorage.setItem("post_traffic_score", score);
+    localStorage.setItem("post_traffic_total", questions.length);
+
+    // เพิ่มเอฟเฟกต์ Fade out ก่อนเปลี่ยนหน้า
+    document.querySelector('.container').style.opacity = '0';
+    document.querySelector('.container').style.transform = 'translateY(-20px)';
+    
+    setTimeout(() => {
+        window.location.href = "Pretest-traffic scor .html";
+    }, 500);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 2: ความรู้เรื่องรถยนต์</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;500;700;800&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* พื้นหลัง Mesh Gradient ธีม Sunset/Driving */
+    background: linear-gradient(-45deg, #2b0c29, #591b48, #2a1f63, #110e2e);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    color: white;
+    overflow: hidden;
+    position: relative;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* แสงฟุ้งด้านหลัง (สีส้มแดง สื่อถึงไฟท้าย/เครื่องยนต์) */
+.glow-bg {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(255, 87, 34, 0.3) 0%, rgba(0,0,0,0) 70%);
+    bottom: -100px;
+    right: 20%;
+    filter: blur(80px);
+    z-index: 0;
+    animation: floatGlow 8s infinite ease-in-out;
+}
+
+@keyframes floatGlow {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.1); }
+}
+
+.container {
+    position: relative;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    padding: 60px 50px;
+    width: 90%;
+    max-width: 550px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.container:hover {
+    transform: translateY(-5px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Icon Container */
+.icon-box {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #ffffff, #f0f0f0);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 30px;
+    font-size: 50px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    position: relative;
+}
+
+.icon-box::after {
+    content: '';
+    position: absolute;
+    top: -5px; left: -5px; right: -5px; bottom: -5px;
+    border-radius: 50%;
+    /* แสงรอบไอคอนเป็นสีส้มแดง */
+    background: linear-gradient(45deg, #ff416c, #ff4b2b);
+    z-index: -1;
+    opacity: 0.6;
+    filter: blur(12px);
+}
+
+h3 {
+    font-size: 16px;
+    font-weight: 500;
+    color: #ff8a65; /* สีส้มอ่อน */
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 5px;
+}
+
+h1 {
+    font-size: 52px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    /* ตัวหนังสือไล่สีขาว-ส้ม */
+    background: linear-gradient(to right, #fff, #ffd8c9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+}
+
+p {
+    font-size: 18px;
+    color: #e0e0e0;
+    line-height: 1.7;
+    margin-bottom: 50px;
+    font-weight: 300;
+}
+
+/* ปุ่มกด */
+.btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.btn {
+    padding: 18px;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ปุ่มหลัก - ธีมสีแดง/ส้ม (Sport Car) */
+.btn-start {
+    background: linear-gradient(90deg, #ff416c, #ff4b2b);
+    color: white;
+    box-shadow: 0 10px 20px rgba(255, 75, 43, 0.3);
+    border: none;
+}
+.btn-start:hover {
+    transform: scale(1.02);
+    box-shadow: 0 15px 30px rgba(255, 75, 43, 0.5);
+}
+.btn-start::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: 0.5s;
+}
+.btn-start:hover::before { left: 100%; }
+
+/* ปุ่มรอง */
+.btn-back {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.btn-back:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    border-color: rgba(255,255,255,0.3);
+}
+
+@media (min-width: 600px) {
+    .btn-group { flex-direction: row; }
+    .btn { flex: 1; }
+}
+</style>
+</head>
+<body>
+
+    <div class="glow-bg"></div>
+
+    <div class="container">
+        <div class="icon-box">
+            🚘
+        </div>
+
+        <h3>Vehicle Knowledge</h3>
+        <h1>บทที่ 2</h1>
+        <p>เรียนรู้ส่วนประกอบสำคัญของรถยนต์<br>การดูแลรักษา และเทคนิคการขับขี่อย่างปลอดภัย</p>
+        
+        <div class="btn-group">
+            <a href="menu.html" class="btn btn-back">กลับเมนู</a>
+            <a href="menu-lesson2.html" class="btn btn-start">เริ่มบทเรียน ➔</a>
+        </div>
+    </div>
+
+</body>
+</html>

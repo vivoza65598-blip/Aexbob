@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 3: รถจักรยานยนต์</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;500;700;800&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* พื้นหลัง Mesh Gradient โทนสีม่วง-ชมพูนีออน */
+    background: linear-gradient(-45deg, #1a0a2e, #311b92, #4a148c, #880e4f);
+    background-size: 400% 400%;
+    animation: gradientBG 12s ease infinite;
+    color: white;
+    overflow: hidden;
+    position: relative;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* แสงฟุ้งด้านหลัง (ธีม Cyber Neon) */
+.glow-bg {
+    position: absolute;
+    width: 550px;
+    height: 550px;
+    background: radial-gradient(circle, rgba(224, 64, 251, 0.25) 0%, rgba(0,0,0,0) 70%);
+    top: -100px;
+    left: 10%;
+    filter: blur(100px);
+    z-index: 0;
+    animation: pulseGlow 5s infinite alternate;
+}
+
+@keyframes pulseGlow {
+    from { opacity: 0.3; transform: scale(1); }
+    to { opacity: 0.5; transform: scale(1.1); }
+}
+
+.container {
+    position: relative;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    padding: 60px 45px;
+    width: 90%;
+    max-width: 550px;
+    border-radius: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+    text-align: center;
+}
+
+/* Icon Box */
+.icon-box {
+    width: 100px;
+    height: 100px;
+    background: white;
+    border-radius: 30px; /* ทรงสี่เหลี่ยมโค้งมนดูสมัยใหม่ */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 30px;
+    font-size: 50px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    position: relative;
+    transform: rotate(-5deg); /* เอียงเล็กน้อยให้ดูมีความเร็ว */
+}
+
+.icon-box::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 35px;
+    background: linear-gradient(45deg, #7c4dff, #ff4081);
+    z-index: -1;
+    filter: blur(15px);
+    opacity: 0.7;
+}
+
+h3 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #e1bee7;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+}
+
+h1 {
+    font-size: 52px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    background: linear-gradient(to right, #ffffff, #f8bbd0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+p {
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.8;
+    margin-bottom: 50px;
+    font-weight: 300;
+}
+
+/* ปุ่มกดสไตล์ใหม่ */
+.btn-group {
+    display: flex;
+    gap: 15px;
+}
+
+.btn {
+    flex: 1;
+    padding: 18px;
+    border-radius: 20px;
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ปุ่มหลัก - ม่วงนีออน */
+.btn-start {
+    background: linear-gradient(135deg, #7c4dff, #4527a0);
+    color: white;
+    border: none;
+    box-shadow: 0 10px 25px rgba(124, 77, 255, 0.4);
+}
+.btn-start:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 15px 35px rgba(124, 77, 255, 0.6);
+}
+
+/* ปุ่มรอง */
+.btn-back {
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.btn-back:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: white;
+}
+
+@media (max-width: 500px) {
+    .btn-group { flex-direction: column-reverse; }
+    h1 { font-size: 42px; }
+}
+</style>
+</head>
+<body>
+
+    <div class="glow-bg"></div>
+
+    <div class="container">
+        <div class="icon-box">
+            🏍️
+        </div>
+
+        <h3>Motorcycle Safety</h3>
+        <h1>บทที่ 3</h1>
+        <p>เรียนรู้วิธีการควบคุมรถจักรยานยนต์อย่างถูกวิธี<br>อุปกรณ์ป้องกันที่จำเป็น และการประเมินความเสี่ยง</p>
+        
+        <div class="btn-group">
+            <a href="menu.html" class="btn btn-back">กลับเมนู</a>
+            <a href="menu-lesson3.html" class="btn btn-start">เริ่มเรียนเลย ➔</a>
+        </div>
+    </div>
+
+</body>
+</html>

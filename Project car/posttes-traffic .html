@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบหลังเรียน: กฎจราจร</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent-gold: #f1c40f;
+            --accent-cyan: #00d2ff;
+            --dark-glass: rgba(13, 17, 54, 0.85);
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            /* พื้นหลังธีมถนนยามค่ำคืนที่ดูนุ่มนวลและตรงบทเรียน */
+            background: linear-gradient(rgba(26, 35, 126, 0.75), rgba(13, 17, 54, 0.9)), 
+                        url('https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            margin: 0; padding: 20px; color: var(--white);
+        }
+
+        .quiz-card {
+            background: var(--dark-glass);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 45px;
+            width: 100%; max-width: 700px;
+            padding: 50px;
+            border: 1px solid rgba(0, 210, 255, 0.2);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* เอฟเฟกต์รัศมีแสงสีฟ้าจางๆ */
+        .quiz-card::before {
+            content: ""; position: absolute; top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(0, 210, 255, 0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .q-header { 
+            display: flex; justify-content: space-between; 
+            margin-bottom: 12px; opacity: 0.7; font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .bar-bg { background: rgba(255,255,255,0.08); height: 6px; border-radius: 20px; margin-bottom: 40px; }
+        .bar-fill { 
+            background: linear-gradient(90deg, #3498db, var(--accent-cyan)); 
+            height: 100%; width: 0%; border-radius: 20px;
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.5);
+        }
+
+        h2 { font-size: 1.35rem; margin-bottom: 30px; font-weight: 500; line-height: 1.6; min-height: 80px; }
+
+        .options-list { display: grid; gap: 14px; }
+
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px 25px; border-radius: 25px; cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.08); font-size: 1.05rem;
+            display: flex; align-items: center;
+        }
+
+        .option:hover { 
+            background: rgba(52, 152, 219, 0.12); 
+            border-color: var(--accent-cyan); 
+            transform: scale(1.02);
+        }
+
+        .option.selected { 
+            background: var(--white); color: #1a237e; 
+            border-color: transparent; font-weight: 600;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        .btn-action {
+            width: 100%; padding: 20px; border-radius: 50px; border: none; margin-top: 40px;
+            background: linear-gradient(45deg, var(--accent-gold), #f39c12); 
+            color: #000; font-size: 1.15rem; font-weight: 600; cursor: pointer;
+            box-shadow: 0 10px 25px rgba(241, 196, 15, 0.3);
+        }
+
+        .btn-action:disabled { 
+            background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.2); 
+            cursor: not-allowed; box-shadow: none;
+        }
+
+        #result-screen { display: none; text-align: center; }
+        .score-circle {
+            width: 150px; height: 150px; border-radius: 50%;
+            border: 8px solid var(--accent-gold);
+            margin: 0 auto 25px; display: flex; align-items: center; justify-content: center;
+            font-size: 3.5rem; font-weight: 700; color: var(--accent-gold);
+            background: rgba(241, 196, 15, 0.05);
+        }
+
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-card">
+        <div id="question-screen">
+            <div class="q-header">
+                <span id="q-count">ข้อที่ 1/15</span>
+                <span>บทที่ 1: กฎจราจร</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="progress-bar"></div></div>
+
+            <div class="fade-in" id="quiz-body">
+                <h2 id="q-text">กำลังโหลดข้อสอบ...</h2>
+                <div class="options-list" id="options-container"></div>
+            </div>
+
+            <button class="btn-action" id="next-btn" disabled>ยืนยันคำตอบ</button>
+        </div>
+
+        <div id="result-screen" class="fade-in">
+            <h2 style="min-height: auto; margin-bottom: 10px;">สรุปความคืบหน้าการเรียน</h2>
+            <p style="opacity: 0.6; margin-bottom: 30px;">บทที่ 1: กฎจราจร</p>
+            <div class="score-circle" id="score-text">0</div>
+            <p id="feedback" style="margin-bottom: 40px; line-height: 1.6; opacity: 0.9;"></p>
+            
+            <button class="btn-action" onclick="location.reload()" style="margin-top: 0;">สอบแก้มืออีกครั้ง</button>
+            <button class="btn-action" style="background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; margin-top: 15px;" onclick="location.href='menu.html'">กลับหน้าเมนูหลัก</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "1. เมื่อพบป้าย 'หยุด' ผู้ขับขี่ต้องปฏิบัติอย่างไร?", a: ["ชะลอความเร็ว", "หยุดรถให้สนิทก่อนเส้นหยุด", "ค่อยๆ ขับผ่านไป", "บีบแตรให้สัญญาณ"], c: 1 },
+            { q: "2. เส้นทแยงสีเหลืองบนพื้นถนน (กรงตาข่าย) หมายถึงอะไร?", a: ["ห้ามจอดรถทับเส้น", "ให้จอดพักรถได้", "เขตให้กลับรถ", "เขตทางม้าลาย"], c: 0 },
+            { q: "3. ป้ายจราจรประเภท 'สีเหลืองสี่เหลี่ยมข้าวหลามตัด' คือป้ายใด?", a: ["ป้ายบังคับ", "ป้ายแนะนำ", "ป้ายเตือน", "ป้ายห้าม"], c: 2 },
+            { q: "4. เมื่อถึงทางแยกไม่มีสัญญาณไฟ รถคันใดมีสิทธิได้ไปก่อน?", a: ["รถทางโท", "รถทางเอก", "รถที่มาเร็วที่สุด", "รถคันที่ใหญ่กว่า"], c: 1 },
+            { q: "5. การเลี้ยวรถที่ทางแยกไฟเขียว ผู้ขับขี่ต้องระวังสิ่งใดเป็นพิเศษ?", a: ["คนข้ามถนนและรถทางตรง", "รถที่ตามหลังมา", "ความเร็วของตัวเอง", "ป้ายโฆษณาข้างทาง"], c: 0 },
+            { q: "6. 'เส้นแบ่งทิศทางจราจรแบบเส้นทึบสีขาว' หมายถึง?", a: ["แซงได้ถ้าปลอดภัย", "ห้ามแซง หรือขับรถคร่อมเส้น", "ให้เลี้ยวขวาได้", "เขตที่ให้ใช้ความเร็วสูง"], c: 1 },
+            { q: "7. สัญญาณไฟจราจรสีแดงกะพริบ หมายความว่าอย่างไร?", a: ["ให้ชะลอความเร็ว", "ให้หยุดรถสนิท ดูความปลอดภัยแล้วจึงไปต่อ", "ห้ามผ่านทางนั้นเด็ดขาด", "ให้หยุดรถและรอจนกว่าจะเขียว"], c: 1 },
+            { q: "8. หากเห็นรถพยาบาลเปิดไฟไซเรนตามหลังมา ควรทำอย่างไร?", a: ["เร่งความเร็วหนี", "ชะลอเข้าข้างทางด้านซ้ายเพื่อหลีกทาง", "หยุดรถนิ่งอยู่กับที่ทันที", "ขับจี้ท้ายรถพยาบาล"], c: 1 },
+            { q: "9. ป้าย 'ทางข้าม' (ทางม้าลาย) ผู้ขับขี่ต้องปฏิบัติอย่างไร?", a: ["เร่งความเร็วเพื่อให้พ้นทาง", "เตรียมหยุดหรือชะลอรถให้คนข้าม", "บีบแตรไล่คนข้าม", "แซงรถคันหน้าบนทางม้าลาย"], c: 1 },
+            { q: "10. การแซงรถคันหน้าห้ามกระทำในบริเวณใด?", a: ["ทางตรงยาว", "บนสะพานหรือทางโค้ง", "ถนนที่มี 4 เลน", "เวลากลางวัน"], c: 1 },
+            { q: "11. เส้นแบ่งช่องจราจร 'เส้นประสีขาว' หมายถึง?", a: ["ห้ามเปลี่ยนเลน", "เปลี่ยนช่องจราจรหรือแซงได้", "ทางเฉพาะรถเมล์", "ห้ามรถผ่าน"], c: 1 },
+            { q: "12. ในวงเวียน รถคันใดมีสิทธิขับผ่านไปก่อน?", a: ["รถที่กำลังจะเข้าวงเวียน", "รถที่อยู่ในวงเวียนด้านขวา", "รถที่ใหญ่กว่า", "รถคันที่บีบแตรก่อน"], c: 1 },
+            { q: "13. การเปิดไฟสูงในสถานการณ์ใดถือว่าไม่เหมาะสม?", a: ["ขับรถบนถนนมืดสนิท", "ขับรถสวนกับรถคันอื่น", "ขับในป่าที่ไม่มีไฟทาง", "ใช้ส่งสัญญาณเตือนภัย"], c: 1 },
+            { q: "14. เมื่อเห็นป้าย 'เขตโรงเรียน' ควรปฏิบัติอย่างไร?", a: ["ชะลอความเร็วและระมัดระวังเป็นพิเศษ", "ขับความเร็วปกติ", "เร่งความเร็วให้พ้นเขต", "ตามใจผู้ขับขี่"], c: 0 },
+            { q: "15. การขับรถผ่านทางรถไฟที่ไม่มีเครื่องกั้น ควรทำอย่างไร?", a: ["เร่งความเร็วเพื่อให้พ้น", "หยุดรถห่างจากทางรถไฟไม่น้อยกว่า 5 เมตรเพื่อดูความปลอดภัย", "ขับผ่านไปได้เลยถ้าไม่ได้ยินเสียงรถไฟ", "เปิดไฟฉุกเฉินแล้วขับผ่านไป"], c: 1 }
+        ];
+
+        let current = 0; let score = 0; let selected = null;
+        const qText = document.getElementById('q-text');
+        const oContainer = document.getElementById('options-container');
+        const nBtn = document.getElementById('next-btn');
+        const pBar = document.getElementById('progress-bar');
+        const qCountDiv = document.getElementById('q-count');
+
+        function loadQ() {
+            selected = null; nBtn.disabled = true;
+            const data = questions[current];
+            qCountDiv.innerText = `ข้อที่ ${current + 1}/${questions.length}`;
+            qText.innerText = data.q;
+            pBar.style.width = `${((current + 1) / questions.length) * 100}%`;
+            oContainer.innerHTML = '';
+            data.a.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.innerText = opt;
+                div.onclick = () => {
+                    document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+                    div.classList.add('selected');
+                    selected = i; nBtn.disabled = false;
+                };
+                oContainer.appendChild(div);
+            });
+        }
+
+        nBtn.onclick = () => {
+            if(selected === questions[current].c) score++;
+            current++;
+            if(current < questions.length) {
+                document.getElementById('quiz-body').classList.remove('fade-in');
+                void document.getElementById('quiz-body').offsetWidth; // Reflow
+                document.getElementById('quiz-body').classList.add('fade-in');
+                loadQ();
+            } else {
+                showResult();
+            }
+        };
+
+        function showResult() {
+            document.getElementById('question-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            document.getElementById('score-text').innerText = score;
+            
+            const percent = Math.round((score/questions.length)*100);
+            localStorage.setItem('lesson_1_progress', percent);
+
+            document.getElementById('feedback').innerText = percent >= 80 ? 
+                `ยินดีด้วย! คุณทำได้ ${percent}% ซึ่งผ่านเกณฑ์ 80%\nสถานะในหน้าเมนูหลักจะถูกอัปเดตเรียบร้อยแล้ว` : 
+                `คุณทำได้ ${percent}% ซึ่งยังไม่ถึงเกณฑ์ 80%\nพยายามอีกนิดเพื่อให้ถึงเกณฑ์และปลดล็อกเกียรติบัตรนะครับ`;
+        }
+
+        loadQ();
+    </script>
+</body>
+</html>

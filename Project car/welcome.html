@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRIVE-E - การขับขี่ปลอดภัยในยุคดิจิทัล</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg-dark: #0a0a1a; /* Darkest blue-black */
+    --primary-blue: #1c2a5e; /* Deeper blue for main elements */
+    --accent-gold: #f1c40f; /* Vibrant traffic yellow */
+    --text-light: #e0e0e0;
+    --glass-bg: rgba(255, 255, 255, 0.08); /* Lighter glass */
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --hover-bg: rgba(255, 255, 255, 0.15);
+}
+
+* { 
+    margin: 0; padding: 0; box-sizing: border-box; 
+    font-family: 'Prompt', sans-serif;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Smooth transitions */
+}
+
+body {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #10153a, var(--bg-dark), #080a1c); /* Gradient dark background */
+    color: var(--text-light);
+    position: relative;
+}
+
+/* ===== Background Elements (Road & Lights) ===== */
+.bg-elements {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* Road lines animation */
+.road-lines {
+    position: absolute;
+    bottom: -10%; /* Start slightly off-screen */
+    left: 0; right: 0;
+    height: 100%; /* Covers most of the screen */
+    background: repeating-linear-gradient(
+        0deg,
+        transparent, transparent 10vh, /* Gap */
+        rgba(255, 255, 255, 0.05) 10vh, rgba(255, 255, 255, 0.05) 12vh /* Line */
+    );
+    background-size: 100% 22vh; /* Adjust pattern size */
+    animation: animateRoad 15s linear infinite;
+    transform-origin: bottom center;
+    transform: perspective(800px) rotateX(70deg) scaleY(1.5); /* Perspective effect */
+    opacity: 0.3;
+}
+
+@keyframes animateRoad {
+    from { background-position: 0 0; }
+    to { background-position: 0 22vh; } /* Move by one pattern height */
+}
+
+/* subtle glow */
+.glow-effect {
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(63, 81, 181, 0.2), transparent 70%);
+    filter: blur(80px);
+    animation: floatGlow 15s ease-in-out infinite alternate;
+}
+.g1 { top: 10%; left: 5%; }
+.g2 { bottom: 15%; right: 10%; animation-delay: 5s; }
+@keyframes floatGlow {
+    0% { transform: translateY(0px) translateX(0px); }
+    50% { transform: translateY(30px) translateX(20px); }
+    100% { transform: translateY(0px) translateX(0px); }
+}
+
+/* Light beam from behind */
+.light-beam {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 120%, rgba(241, 196, 15, 0.05), transparent 60%);
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+/* ===== Welcome Box (Main Content) ===== */
+.welcome-box {
+    position: relative;
+    z-index: 10;
+    padding: 70px 60px;
+    text-align: center;
+    border-radius: 40px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(30px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), inset 0 0 40px rgba(255, 255, 255, 0.08);
+    animation: fadeIn 1.2s ease-out;
+    width: 90%;
+    max-width: 600px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0px) scale(1); }
+}
+
+h1 {
+    font-size: 4.5rem; /* Larger, more impactful */
+    margin-bottom: 8px;
+    color: var(--accent-gold);
+    letter-spacing: 2px;
+    font-weight: 700;
+    text-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+}
+
+.subtitle {
+    font-size: 1.6rem;
+    opacity: 0.9;
+    margin-bottom: 40px;
+    font-weight: 300;
+    line-height: 1.4;
+}
+
+.input-group { margin-bottom: 45px; }
+
+input#nameInput {
+    padding: 18px 30px;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 50px;
+    border: 2px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--text-light);
+    font-size: 1.1rem;
+    text-align: center;
+    outline: none;
+    transition: 0.3s ease;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+input#nameInput:focus {
+    border-color: var(--accent-gold);
+    background: rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 20px rgba(241, 196, 15, 0.5), inset 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+input#nameInput::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.btn-start {
+    padding: 18px 70px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--primary-blue);
+    background: var(--accent-gold);
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 20px rgba(241, 196, 15, 0.4);
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+}
+
+.btn-start:hover {
+    transform: translateY(-5px) scale(1.02);
+    background: #ffdb4d;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), 0 0 30px rgba(241, 196, 15, 0.6);
+}
+
+/* responsive */
+@media (max-width: 768px) {
+    .welcome-box { padding: 50px 30px; }
+    h1 { font-size: 3.5rem; }
+    .subtitle { font-size: 1.3rem; margin-bottom: 30px; }
+    input#nameInput { max-width: 100%; }
+    .btn-start { padding: 15px 50px; font-size: 1.1rem; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="bg-elements">
+    <div class="road-lines"></div>
+    <div class="glow-effect g1"></div>
+    <div class="glow-effect g2"></div>
+    <div class="light-beam"></div>
+</div>
+
+<div class="welcome-box">
+    <h1>DRIVE-E</h1>
+    <p class="subtitle">ระบบการเรียนรู้การขับขี่ปลอดภัยในยุคดิจิทัล</p>
+    
+    <div class="input-group">
+        <input type="text" id="nameInput" placeholder="กรุณากรอกชื่อ-นามสกุล ของคุณ">
+    </div>
+
+    <button onclick="startLesson()" class="btn-start">เริ่มต้นใช้งาน</button>
+</div>
+
+<script>
+function startLesson() {
+    const name = document.getElementById('nameInput').value;
+    if (name.trim() !== "") {
+        localStorage.setItem('student_name', name);
+        window.location.href = 'menu.html';
+    } else {
+        alert("กรุณากรอกชื่อของคุณเพื่อใช้ในการออกเกียรติบัตร");
+    }
+}
+
+// Optional: If you want to clear name from local storage when tab is closed/browser refreshed
+// window.addEventListener('beforeunload', function() {
+//     localStorage.removeItem('student_name');
+// });
+</script>
+
+</body>
+</html>

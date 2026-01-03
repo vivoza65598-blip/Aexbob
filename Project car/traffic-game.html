@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมสอบใบขับขี่จำลอง – โหมดสนามสอบจริง</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Prompt',sans-serif;}
+html,body{width:100%;height:100%;display:flex;justify-content:center;align-items:center;background:#0f0c29;overflow:hidden;color:white;}
+
+/* Background Glow */
+.bg-glow{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 20% 30%,rgba(0,255,255,.2),transparent 40%),
+    radial-gradient(circle at 80% 40%,rgba(255,0,150,.2),transparent 45%),
+    radial-gradient(circle at 50% 90%,rgba(255,255,0,.15),transparent 50%);
+  filter:blur(80px); z-index:0;
+}
+
+/* Game Box */
+.game-box{
+  position:relative;width:100%;max-width:480px;
+  padding:30px 28px 40px;
+  border-radius:26px;
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(18px);
+  box-shadow:0 30px 80px rgba(0,0,0,.6);
+  border:1px solid rgba(255,255,255,0.2);
+  z-index:1;
+}
+
+/* Title */
+.title{
+  text-align:center;
+  font-size:2rem;
+  font-weight:700;
+  background:linear-gradient(90deg,#00f,#0ff,#9b59b6);
+  -webkit-background-clip:text;
+  color:transparent;
+  margin-bottom:10px;
+}
+
+/* Topbar */
+.topbar{display:flex;justify-content:space-between;margin-top:10px;}
+.timer{
+  padding:6px 16px;
+  border-radius:20px;
+  font-weight:600;
+  background:rgba(255,255,255,0.1);
+  color:#0ff;
+  transition:.3s;
+}
+.timer.warning{background:#ff3860;color:white;animation:pulse .8s infinite;}
+@keyframes pulse{50%{transform:scale(1.15)}}
+
+/* Question */
+.question{text-align:center;margin:20px 0;font-size:1.15rem;line-height:1.5;}
+
+/* Choices */
+.choices button{
+  width:100%;padding:14px;margin:8px 0;border:none;border-radius:18px;
+  background:rgba(255,255,255,0.15);backdrop-filter:blur(10px);
+  font-size:1rem;color:white;cursor:pointer;transition:.35s;
+  box-shadow:0 4px 12px rgba(0,255,255,.2);
+}
+.choices button:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 8px 25px rgba(0,255,255,.4);}
+.correct{background:#4caf50!important;color:#fff;box-shadow:0 6px 20px #4caf50;}
+.wrong{background:#f44336!important;color:#fff;box-shadow:0 6px 20px #f44336;}
+
+/* Footer */
+.footer{text-align:center;margin-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.footer button{
+  padding:12px 26px;border:none;border-radius:30px;font-size:1.05rem;font-weight:600;
+  cursor:pointer;color:white;background:linear-gradient(135deg,#00ffff,#9b59b6);
+  transition:.3s;box-shadow:0 5px 20px rgba(0,255,255,.3);
+}
+.footer button:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 30px rgba(0,255,255,.5);}
+
+/* Score */
+.score{font-size:1.5rem;font-weight:600;margin-bottom:10px;}
+.pass{color:#2e7d32;}
+.fail{color:#b71c1c;}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<div class="game-box">
+  <div class="title">🚗 สนามสอบใบขับขี่</div>
+  <div class="topbar">
+    <div id="progress"></div>
+    <div class="timer" id="timer">10 วิ</div>
+  </div>
+  <div class="question" id="question">กดเริ่มเพื่อทำข้อสอบ</div>
+  <div class="choices" id="choices"></div>
+  <div class="footer" id="footer">
+    <button onclick="start()">▶ เริ่มสอบ</button>
+    <button onclick="location.href='menu.html'">🏠 กลับหน้าเมนู</button>
+  </div>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg" preload="auto"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg" preload="auto"></audio>
+
+<script>
+const allQuiz=[
+{q:"ไฟแดงต้องทำอย่างไร",c:["หยุดรถ","ชะลอ","เลี้ยว","เร่ง"],a:0},
+{q:"ทางม้าลายควรปฏิบัติอย่างไร",c:["เร่งผ่าน","หยุดให้คนข้าม","บีบแตร","ไม่สนใจ"],a:1},
+{q:"เส้นทึบกลางถนนหมายถึงอะไร",c:["แซงได้","ห้ามแซง","กลับรถ","จอดได้"],a:1},
+{q:"ขับรถเร็วเกินกำหนดมีโทษอย่างไร",c:["ไม่มี","ปรับ","เตือน","ชม"],a:1},
+{q:"ป้ายสามเหลี่ยมสีแดงคืออะไร",c:["บังคับ","เตือน","บริการ","แนะนำ"],a:1},
+{q:"ฝนตกควรทำอย่างไร",c:["เร่ง","เปิดไฟ","ขับเร็ว","ปิดไฟ"],a:1},
+{q:"หมวกกันน็อกช่วยอะไร",c:["กันแดด","ป้องกันอุบัติเหตุ","แฟชั่น","ไม่จำเป็น"],a:1},
+{q:"ไฟเหลืองหมายถึงอะไร",c:["หยุดทันที","เตรียมหยุด","เร่งผ่าน","เลี้ยว"],a:1},
+{q:"ขับรถตอนกลางคืนควรเปิดอะไร",c:["ไฟหน้า","ไฟเลี้ยว","ไฟฉุกเฉิน","ไม่ต้อง"],a:0},
+{q:"แอลกอฮอล์ก่อนขับรถ",c:["ดื่มได้","ห้ามดื่ม","ดื่มเล็กน้อย","ไม่สำคัญ"],a:1}
+];
+
+const TOTAL=10, PASS_SCORE=8;
+let quiz=[],index=0,score=0,time=10,timer,locked=false;
+
+const qEl=document.getElementById('question');
+const cEl=document.getElementById('choices');
+const pEl=document.getElementById('progress');
+const tEl=document.getElementById('timer');
+const fEl=document.getElementById('footer');
+
+const correctSound=document.getElementById('sound-correct');
+const wrongSound=document.getElementById('sound-wrong');
+
+const shuffle=a=>a.sort(()=>Math.random()-.5);
+
+function start(){
+  correctSound.play().catch(()=>{});correctSound.pause();correctSound.currentTime=0;
+  quiz=shuffle([...allQuiz]).slice(0,TOTAL);
+  index=0;score=0;fEl.innerHTML="";
+  load();
+}
+
+function load(){
+  locked=false;clearInterval(timer);time=10;
+  tEl.classList.remove('warning');
+  pEl.innerText=`ข้อ ${index+1}/${quiz.length}`;
+  qEl.innerText=quiz[index].q;
+  cEl.innerHTML="";
+  quiz[index].c.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.innerText=t;
+    b.onclick=()=>{if(!locked)check(b,i)};
+    cEl.appendChild(b);
+  });
+  timer=setInterval(countdown,1000);
+}
+
+function countdown(){
+  time--;tEl.innerText=time+" วิ";
+  if(time<=5)tEl.classList.add('warning');
+  if(time<=0){clearInterval(timer);autoWrong();}
+}
+
+function check(btn,i){
+  locked=true;clearInterval(timer);
+  const ans=quiz[index].a;
+  [...cEl.children].forEach(b=>b.disabled=true);
+  if(i===ans){btn.classList.add('correct');score++;correctSound.currentTime=0;correctSound.play();}
+  else{btn.classList.add('wrong');cEl.children[ans].classList.add('correct');wrongSound.currentTime=0;wrongSound.play();}
+  setTimeout(next,1200);
+}
+
+function autoWrong(){
+  locked=true;[...cEl.children].forEach(b=>b.disabled=true);
+  cEl.children[quiz[index].a].classList.add('correct');
+  wrongSound.currentTime=0;wrongSound.play();
+  setTimeout(next,1200);
+}
+
+function next(){index++;index<quiz.length?load():end();}
+
+function end(){
+  qEl.innerText="สิ้นสุดการสอบ";
+  cEl.innerHTML="";tEl.innerText="";pEl.innerText="";
+  const pass=score>=PASS_SCORE;
+  fEl.innerHTML=`<div class='score ${pass?'pass':'fail'}'>${pass?'ผ่าน 🎉':'ไม่ผ่าน ❌'}<br>คะแนน ${score}/${quiz.length}</div>
+  <button onclick='start()'>เริ่มใหม่</button>
+  <button onclick="location.href='menu.html'">🏠 กลับหน้าเมนู</button>`;
+}
+</script>
+</body>
+</html>

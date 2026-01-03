@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>เกมตัดสินใจสถานการณ์จราจร</title>
+
+<style>
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:"Segoe UI",sans-serif;
+  background:linear-gradient(180deg,#0f2027,#203a43,#2c5364);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+}
+
+.game-box{
+  width:92%;
+  max-width:900px;
+  background:rgba(255,255,255,0.12);
+  backdrop-filter:blur(14px);
+  border-radius:30px;
+  padding:28px;
+  box-shadow:0 25px 60px rgba(0,0,0,.55);
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.timer{
+  text-align:center;
+  margin:10px 0;
+  font-size:18px;
+}
+
+.timer span{
+  font-weight:bold;
+  color:#ffd000;
+}
+
+.timer.warning span{
+  color:#ff4d4d;
+  animation:blink 1s infinite;
+}
+
+@keyframes blink{
+  50%{opacity:0.3;}
+}
+
+.scenario{
+  width:100%;
+  aspect-ratio:16/9;
+  background:rgba(0,0,0,.25);
+  border-radius:24px;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin-bottom:16px;
+}
+
+.scenario img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+.question{
+  font-size:20px;
+  text-align:center;
+  margin-bottom:16px;
+}
+
+.choices{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.choice{
+  padding:14px;
+  background:rgba(255,255,255,.18);
+  border-radius:18px;
+  text-align:center;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.choice:hover{background:rgba(255,255,255,.3);}
+.choice.correct{background:rgba(0,255,120,.35);}
+.choice.wrong{background:rgba(255,70,70,.35);}
+
+/* ===== RESULT ===== */
+#result{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.9);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+}
+
+.result-box{
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(14px);
+  border-radius:28px;
+  padding:32px;
+  box-shadow:0 25px 60px rgba(0,0,0,.6);
+}
+
+.result-buttons{
+  margin-top:20px;
+  display:flex;
+  gap:14px;
+  justify-content:center;
+}
+
+/* ===== BUTTON STYLE ===== */
+.btn{
+  padding:14px 30px;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  font-size:15px;
+  font-weight:600;
+  transition:.25s;
+}
+
+.btn-restart{
+  background:linear-gradient(135deg,#ffd000,#ff9f00);
+  color:#222;
+}
+
+.btn-menu{
+  background:rgba(255,255,255,.18);
+  color:white;
+  border:1px solid rgba(255,255,255,.3);
+}
+
+.btn:hover{
+  transform:translateY(-3px) scale(1.05);
+}
+
+.btn:active{
+  transform:scale(.95);
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-box">
+  <div class="header">
+    <h2>🚗 เกมตัดสินใจสถานการณ์จราจร</h2>
+    <div>ข้อ <span id="current">1</span>/<span id="total">5</span></div>
+  </div>
+
+  <div class="timer" id="timerBox">
+    ⏱ เหลือเวลา <span id="time">10</span> วิ
+  </div>
+
+  <div class="scenario">
+    <img id="img">
+  </div>
+
+  <div class="question" id="question"></div>
+  <div class="choices" id="choices"></div>
+</div>
+
+<div id="result">
+  <div class="result-box">
+    <h2>🎉 จบเกม</h2>
+    <p>คะแนนของคุณ: <span id="scoreText"></span></p>
+
+    <div class="result-buttons">
+      <button class="btn btn-restart" onclick="location.reload()">🔄 เล่นใหม่</button>
+      <button class="btn btn-menu" onclick="goMenu()">🏠 เมนูเลือกเกม</button>
+    </div>
+  </div>
+</div>
+
+<!-- เสียง -->
+<audio id="correctSound" src="sounds/correct.mp3"></audio>
+<audio id="wrongSound" src="sounds/wrong.mp3"></audio>
+<audio id="tickSound" src="sounds/tick.mp3"></audio>
+
+<script>
+const QUESTIONS_TIME = 10;
+
+const questions=[
+ {image:"images/q3.png",question:"เมื่อพบไฟเหลืองใกล้เส้นหยุดรถ ควรทำอย่างไร?",
+  choices:["เร่งเครื่อง","ชะลอและหยุดรถ","บีบแตร","เปลี่ยนเลน"],answer:1},
+ {image:"images/q5.png",question:"เมื่อพบทางม้าลายและมีคนรอข้ามถนน ควรทำอย่างไร?",
+  choices:["ขับผ่าน","หยุดให้คนข้าม","บีบแตร","เร่งเครื่อง"],answer:1},
+ {image:"images/q7.png",question:"พบป้ายจำกัดความเร็ว ควรปฏิบัติอย่างไร?",
+  choices:["ขับปกติ","ลดความเร็วตามป้าย","เร่งแซง","เปิดไฟฉุกเฉิน"],answer:1},
+ {image:"images/q4.png",question:"ขณะฝนตก ถนนลื่น ควรขับรถอย่างไร?",
+  choices:["ขับเร็ว","เบรกแรง","ลดความเร็ว","เปิดไฟสูง"],answer:2},
+ {image:"images/q6.png",question:"ขับรถตอนกลางคืนควรทำสิ่งใด?",
+  choices:["ปิดไฟ","เปิดไฟหน้า","เร่งเครื่อง","ขับเลนขวา"],answer:1}
+];
+
+let index=0,score=0,time=QUESTIONS_TIME,timer;
+
+const img=document.getElementById("img");
+const qText=document.getElementById("question");
+const choicesEl=document.getElementById("choices");
+const timeEl=document.getElementById("time");
+const timerBox=document.getElementById("timerBox");
+
+const correctSound=document.getElementById("correctSound");
+const wrongSound=document.getElementById("wrongSound");
+const tickSound=document.getElementById("tickSound");
+
+document.getElementById("total").textContent=questions.length;
+
+function startTimer(){
+  clearInterval(timer);
+  time=QUESTIONS_TIME;
+  timeEl.textContent=time;
+  timerBox.classList.remove("warning");
+
+  tickSound.pause();
+  tickSound.currentTime=0;
+
+  timer=setInterval(()=>{
+    time--;
+    timeEl.textContent=time;
+
+    if(time<=5){
+      timerBox.classList.add("warning");
+      tickSound.play();
+    }
+
+    if(time<=0){
+      clearInterval(timer);
+      tickSound.pause();
+      wrongSound.play();
+      next();
+    }
+  },1000);
+}
+
+function loadQuestion(){
+  const q=questions[index];
+  img.src=q.image;
+  qText.textContent=q.question;
+  document.getElementById("current").textContent=index+1;
+  choicesEl.innerHTML="";
+
+  const shuffled=q.choices.map((t,i)=>({
+    text:t,
+    correct:i===q.answer
+  })).sort(()=>Math.random()-0.5);
+
+  shuffled.forEach(c=>{
+    const d=document.createElement("div");
+    d.className="choice";
+    d.textContent=c.text;
+    d.onclick=()=>answer(d,c.correct);
+    choicesEl.appendChild(d);
+  });
+
+  startTimer();
+}
+
+function answer(el,correct){
+  clearInterval(timer);
+  tickSound.pause();
+  document.querySelectorAll(".choice").forEach(c=>c.onclick=null);
+
+  if(correct){
+    el.classList.add("correct");
+    correctSound.play();
+    score++;
+  }else{
+    el.classList.add("wrong");
+    wrongSound.play();
+  }
+  setTimeout(next,900);
+}
+
+function next(){
+  index++;
+  if(index<questions.length) loadQuestion();
+  else{
+    document.getElementById("scoreText").textContent=
+      score+" / "+questions.length;
+    document.getElementById("result").style.display="flex";
+  }
+}
+
+function goMenu(){
+  window.location.href="game-menu.html";
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>บทที่ 2 : รถยนต์</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap');
+
+body{
+  font-family:'Prompt',sans-serif;
+  margin:0;
+  background:linear-gradient(135deg,#89C5FF,#5A7DFF,#4A5CFF);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+}
+
+.container{
+  width:95%;
+  max-width:900px;
+  background:rgba(255,255,255,0.18);
+  padding:40px;
+  border-radius:28px;
+  backdrop-filter:blur(16px);
+  text-align:center;
+  box-shadow:0 25px 60px rgba(0,0,0,.35);
+}
+
+h1{
+  font-size:36px;
+  margin-bottom:35px;
+}
+
+/* ===== เมนูบทเรียน ===== */
+.menu-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:30px;
+}
+
+.menu-card{
+  background:rgba(255,255,255,0.25);
+  border-radius:24px;
+  padding:45px 20px;
+  cursor:pointer;
+  transition:.3s;
+  box-shadow:0 12px 28px rgba(0,0,0,.3);
+  position:relative;
+  overflow:hidden;
+}
+
+.menu-card::after{
+  content:"";
+  position:absolute;
+  top:-50%;
+  left:-60%;
+  width:40%;
+  height:200%;
+  background:linear-gradient(120deg,
+    transparent,
+    rgba(255,255,255,.55),
+    transparent);
+  transform:rotate(20deg);
+  transition:.6s;
+}
+
+.menu-card:hover::after{
+  left:130%;
+}
+
+.menu-card:hover{
+  transform:translateY(-10px) scale(1.04);
+  box-shadow:0 18px 40px rgba(0,0,0,.45);
+}
+
+.menu-icon{
+  font-size:70px;
+  margin-bottom:20px;
+}
+
+.menu-title{
+  font-size:26px;
+  font-weight:700;
+}
+
+.menu-desc{
+  margin-top:12px;
+  font-size:16px;
+  opacity:.9;
+}
+
+/* ===== ปุ่มล่าง ===== */
+.bottom-actions{
+  margin-top:45px;
+  display:flex;
+  gap:26px;
+  justify-content:center;
+}
+
+.action-btn{
+  flex:1;
+  max-width:330px;
+  padding:18px 0;
+  border:none;
+  border-radius:28px;
+  font-size:20px;
+  font-weight:700;
+  font-family:'Prompt',sans-serif;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition:transform .18s ease, box-shadow .18s ease;
+  box-shadow:0 14px 30px rgba(0,0,0,.35);
+  touch-action:manipulation;
+}
+
+/* เอฟเฟกต์แสงวิ่ง */
+.action-btn::after{
+  content:"";
+  position:absolute;
+  top:-50%;
+  left:-70%;
+  width:40%;
+  height:200%;
+  background:linear-gradient(120deg,
+    transparent,
+    rgba(255,255,255,.65),
+    transparent);
+  transform:rotate(20deg);
+  transition:.6s;
+}
+
+.action-btn:hover::after{
+  left:130%;
+}
+
+.action-btn:hover{
+  transform:translateY(-6px) scale(1.03);
+  box-shadow:0 20px 44px rgba(0,0,0,.45);
+}
+
+.action-btn:active{
+  transform:scale(0.96);
+}
+
+/* สีปุ่ม */
+.back{
+  background:linear-gradient(135deg,#ffffff,#eef1ff);
+  color:#4A5CFF;
+}
+
+.posttest{
+  background:linear-gradient(135deg,#ffe066,#ffd23f);
+  color:#333;
+}
+
+/* มือถือ */
+@media(max-width:768px){
+  .menu-grid{
+    grid-template-columns:1fr;
+  }
+  .bottom-actions{
+    flex-direction:column;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>🚗 บทที่ 2 : รถยนต์</h1>
+
+  <div class="menu-grid">
+
+    <!-- วิดีโอ -->
+    <div class="menu-card" onclick="location.href='lesson2-video.html'">
+      <div class="menu-icon">🎬</div>
+      <div class="menu-title">วิดีโอ</div>
+      <div class="menu-desc">
+        ชมวิดีโออธิบายการขับรถยนต์อย่างปลอดภัย
+      </div>
+    </div>
+
+    <!-- ทฤษฎี -->
+    <div class="menu-card" onclick="location.href='lesson2-doc.html'">
+      <div class="menu-icon">📘</div>
+      <div class="menu-title">ทฤษฎี</div>
+      <div class="menu-desc">
+        อ่านเอกสารความรู้เกี่ยวกับรถยนต์
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ปุ่มล่าง -->
+  <div class="bottom-actions">
+    <button class="action-btn back"
+      onclick="location.href='menu.html'">
+      ⬅ กลับเมนูหลัก
+    </button>
+
+    <button class="action-btn posttest"
+      onclick="location.href='posttest-car.html'">
+      📝 แบบทดสอบหลังเรียน
+    </button>
+  </div>
+
+</div>
+</body>
+</html>

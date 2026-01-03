@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Right of Way Pro - DRIVE-E</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #f1c40f;
+            --success: #2ecc71;
+            --error: #ff4757;
+            --bg: #0a0a1a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+        
+        body { 
+            background: radial-gradient(circle at center, #1a237e 0%, #0a0a1a 100%);
+            color: white; min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* Container หลักแบบกระจกใส */
+        .game-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            padding: 40px;
+            width: 90%; max-width: 700px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+
+        /* Progress Bar ด้านบน */
+        .progress-wrapper { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 20px 0; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: var(--gold); transition: 0.5s ease; box-shadow: 0 0 10px var(--gold); }
+
+        /* ฉากจำลองถนน */
+        .road-scene {
+            width: 350px; height: 350px;
+            background: #2c3e50; margin: 25px auto;
+            position: relative; border-radius: 30px;
+            border: 10px solid #34495e;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+        }
+        .road-v { width: 80px; height: 100%; background: #222; position: absolute; left: 135px; border-left: 2px dashed #444; border-right: 2px dashed #444; }
+        .road-h { width: 100%; height: 80px; background: #222; position: absolute; top: 135px; border-top: 2px dashed #444; border-bottom: 2px dashed #444; }
+
+        /* ตัวรถ */
+        .car-unit {
+            font-size: 50px; position: absolute; cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 20;
+        }
+        .car-unit:hover { transform: scale(1.15); filter: drop-shadow(0 0 15px var(--gold)); }
+        
+        .car-label {
+            position: absolute; top: -25px; left: 50%; transform: translateX(-50%);
+            background: var(--gold); color: #000; padding: 2px 10px;
+            border-radius: 5px; font-size: 12px; font-weight: bold;
+        }
+
+        /* ปุ่มและข้อความ */
+        .status-msg { height: 30px; margin-top: 20px; font-size: 18px; font-weight: 500; }
+        .btn-action {
+            margin-top: 20px; padding: 15px 40px;
+            background: var(--gold); color: #000; border: none;
+            border-radius: 50px; font-weight: 700; font-size: 18px;
+            cursor: pointer; transition: 0.3s; display: none;
+        }
+        .btn-action:hover { background: #fff; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+
+    <div class="game-card">
+        <h2 style="font-size: 28px; letter-spacing: 1px; color: var(--gold);">Right of Way Challenge</h2>
+        <div class="progress-wrapper">
+            <div id="p-fill" class="progress-fill"></div>
+        </div>
+        
+        <p id="question" style="color: #ccc; margin-top: 10px; min-height: 50px;">ใครควรเป็นฝ่ายหยุดรถในสถานการณ์นี้?</p>
+
+        <div class="road-scene" id="scene">
+            <div class="road-v"></div>
+            <div class="road-h"></div>
+            <div id="car-1" class="car-unit" onclick="check(1)">
+                <div class="car-label">คัน A</div> 🚗
+            </div>
+            <div id="car-2" class="car-unit" onclick="check(2)">
+                <div class="car-label">คัน B</div> 🚙
+            </div>
+        </div>
+
+        <div id="msg" class="status-msg"></div>
+        <button id="btn-next" class="btn-action" onclick="loadLevel()">ด่านต่อไป ➔</button>
+    </div>
+
+    <script>
+        let step = 0;
+        const levels = [
+            { q: "รถ A ทางเอก รถ B ออกจากซอย ใครต้องหยุด?", ans: 2, p1: {t:150, l:20, r:90}, p2: {t:260, l:150, r:0} },
+            { q: "ทางแยกไม่มีไฟจราจร รถ A มาจากซ้าย รถ B มาจากขวา (ทางเอกเท่ากัน) ใครต้องหยุด?", ans: 1, p1: {t:150, l:20, r:90}, p2: {t:20, l:150, r:180} },
+            { q: "รถ A จะเลี้ยวขวา รถ B ทางตรงสวนมา ใครต้องหยุด?", ans: 1, p1: {t:150, l:145, r:0}, p2: {t:20, l:150, r:180} },
+            { q: "รถ A อยู่ในวงเวียน รถ B กำลังจะเข้าวงเวียน ใครต้องหยุด?", ans: 2, p1: {t:80, l:150, r:180}, p2: {t:260, l:150, r:0} },
+            { q: "รถ A ทางเอก รถ B เจอสัญลักษณ์ 'ให้ทาง' ใครต้องหยุด?", ans: 2, p1: {t:150, l:20, r:90}, p2: {t:260, l:150, r:0} }
+        ];
+
+        function loadLevel() {
+            if(step >= levels.length) {
+                showResult();
+                return;
+            }
+            
+            const lv = levels[step];
+            document.getElementById('question').innerText = `ด่านที่ ${step+1}: ${lv.q}`;
+            document.getElementById('p-fill').style.width = ((step+1)/levels.length*100) + "%";
+            document.getElementById('msg').innerText = "";
+            document.getElementById('btn-next').style.display = "none";
+            
+            const c1 = document.getElementById('car-1');
+            const c2 = document.getElementById('car-2');
+            
+            // Animation ตำแหน่งรถ
+            c1.style.top = lv.p1.t+'px'; c1.style.left = lv.p1.l+'px'; c1.style.transform = `rotate(${lv.p1.r}deg)`;
+            c2.style.top = lv.p2.t+'px'; c2.style.left = lv.p2.l+'px'; c2.style.transform = `rotate(${lv.p2.r}deg)`;
+            
+            step++;
+        }
+
+        function check(id) {
+            const currentAns = levels[step-1].ans;
+            if(id === currentAns) {
+                document.getElementById('msg').innerHTML = "<span style='color:var(--success)'>ถูกต้อง! วิเคราะห์สถานการณ์ได้ดีมาก</span>";
+                document.getElementById('btn-next').style.display = "inline-block";
+            } else {
+                document.getElementById('msg').innerHTML = "<span style='color:var(--error)'>ผิดพลาด! ลองพิจารณาสิทธิ์การใช้ทางหลัก-ทางรอง</span>";
+            }
+        }
+
+        function showResult() {
+            document.querySelector('.game-card').innerHTML = `
+                <h1 style="color:var(--gold); font-size: 40px;">MISSION COMPLETE!</h1>
+                <p style="margin:20px 0; font-size: 18px;">คุณมีความเข้าใจในการจัดลำดับความสำคัญของทางแยก</p>
+                <button class="btn-action" style="display:inline-block" onclick="location.href='game-menu.html'">กลับสู่เมนูหลัก</button>
+            `;
+        }
+
+        window.onload = loadLevel;
+    </script>
+</body>
+</html>

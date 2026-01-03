@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Examination - DRIVE-E</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #f1c40f;
+            --bg-dark: #0a0a1a;
+            --glass: rgba(255, 255, 255, 0.08);
+            --neon-blue: #00d2ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+
+        body {
+            background: var(--bg-dark);
+            background: radial-gradient(circle at top, #1a1a3a, #0a0a1a);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            padding: 50px 40px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        header { text-align: center; margin-bottom: 35px; }
+        
+        .header-tag {
+            background: var(--gold);
+            color: #000;
+            padding: 4px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        h1 { font-size: 28px; margin-bottom: 5px; color: #fff; }
+        #user-name-display { color: var(--gold); font-weight: 600; }
+
+        .progress-container {
+            margin: 25px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .progress-bar {
+            flex-grow: 1;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--gold), #ff9f43);
+            box-shadow: 0 0 15px rgba(241, 196, 15, 0.5);
+            transition: width 0.4s ease;
+        }
+
+        #question-number { font-size: 16px; min-width: 80px; text-align: right; opacity: 0.8; }
+
+        /* การแสดงผลข้อสอบ */
+        .question-box { display: none; animation: slideIn 0.5s ease forwards; }
+        .question-box.active { display: block; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .question-text {
+            font-size: 24px;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            min-height: 80px;
+        }
+
+        .options { display: grid; gap: 15px; }
+
+        .option {
+            padding: 18px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--gold);
+            transform: scale(1.02);
+        }
+
+        /* หน้าสรุปผล */
+        .result-screen { display: none; text-align: center; animation: zoomIn 0.6s ease; }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .score-circle {
+            width: 180px; height: 180px;
+            border-radius: 50%;
+            border: 8px solid var(--gold);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 30px auto;
+            background: rgba(241, 196, 15, 0.1);
+            box-shadow: 0 0 40px rgba(241, 196, 15, 0.2);
+        }
+
+        .score-num { font-size: 50px; font-weight: 700; color: var(--gold); }
+        .score-total { font-size: 20px; opacity: 0.7; }
+
+        .btn {
+            padding: 16px 45px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: 0.3s;
+            margin: 10px;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn-gold { background: var(--gold); color: #000; box-shadow: 0 10px 20px rgba(241, 196, 15, 0.3); }
+        .btn-gold:hover { transform: translateY(-3px); box-shadow: 0 15px 25px rgba(241, 196, 15, 0.4); }
+
+        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-section">
+        <header>
+            <div class="header-tag">FINAL EXAMINATION</div>
+            <h1>ยินดีต้อนรับคุณ <span id="user-name-display">...</span></h1>
+            <p style="opacity: 0.7;">ตั้งใจทำข้อสอบเพื่อให้ผ่านเกณฑ์ 80% นะครับ</p>
+            
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div id="question-number">ข้อที่ 1/20</div>
+            </div>
+        </header>
+
+        <div id="questions-container">
+            </div>
+    </div>
+
+    <div id="result-section" class="result-screen">
+        <h1 id="result-title">ประเมินผลเสร็จสิ้น</h1>
+        <div class="score-circle">
+            <div class="score-num" id="final-score">0</div>
+            <div class="score-total">จาก 20 คะแนน</div>
+        </div>
+        <p id="result-text" style="font-size: 20px; margin-bottom: 30px;"></p>
+        
+        <div id="action-buttons">
+            <button class="btn btn-gold" onclick="location.href='menu.html'">กลับเมนูหลัก / รับเกียรติบัตร</button>
+            <button class="btn btn-outline" onclick="location.reload()">ทำแบบทดสอบใหม่</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // คลังข้อสอบ 20 ข้อ
+    const allQuestions = [
+        { q: "เมื่อพบสัญญาณไฟสีเหลืองอำพันแดงวาบ (ไฟเหลืองกระพริบ) ผู้ขับขี่ควรปฏิบัติอย่างไร?", a: ["หยุดรถทันที", "ลดความเร็วและขับผ่านไปด้วยความระมัดระวัง", "เร่งความเร็วเพื่อให้พ้นทางแยก"], correct: 1 },
+        { q: "เครื่องหมายพื้นทางเส้นทึบสีขาว หมายถึงอะไร?", a: ["ห้ามแซงเด็ดขาด", "สามารถแซงได้ถ้าปลอดภัย", "เป็นเส้นแบ่งช่องทางปกติ"], correct: 0 },
+        { q: "ในวงเวียนที่ไม่มีสัญญาณไฟจราจร ต้องให้สิทธิรถคันไหนไปก่อน?", a: ["รถทางซ้ายมือของเรา", "รถทางขวามือที่อยู่ในวงเวียน", "รถที่มาถึงวงเวียนทีหลัง"], correct: 1 },
+        { q: "เมื่อเห็นรถฉุกเฉินเปิดไฟไซเรนและส่งเสียงสัญญาณ ผู้ขับขี่ต้องปฏิบัติอย่างไร?", a: ["หยุดรถรอจนกว่ารถฉุกเฉินจะไป", "เร่งความเร็วเพื่อหนีรถฉุกเฉิน", "ขับชิดซ้ายหรือหยุดรถชิดขอบทางเพื่อหลีกทางให้"], correct: 2 },
+        { q: "การจอดรถชิดขอบทาง ต้องห่างจากฟุตบาทไม่เกินกี่เซนติเมตร?", a: ["15 เซนติเมตร", "25 เซนติเมตร", "50 เซนติเมตร"], correct: 1 },
+        { q: "ในการขับรถตามหลังรถคันหน้า ควรเว้นระยะห่างเท่าใด?", a: ["1 เมตร", "ในระยะที่สามารถหยุดรถได้ปลอดภัยเมื่อรถคันหน้าหยุดกะทันหัน", "ห่าง 2 ช่วงตัวรถเสมอ"], correct: 1 },
+        { q: "เมื่อขับรถในขณะฝนตกหนักจนมองไม่เห็นทางชัดเจน ควรปฏิบัติอย่างไร?", a: ["เปิดไฟฉุกเฉินวิ่งตลอดทาง", "เปิดไฟหน้าและลดความเร็วลง หรือจอดพักในที่ปลอดภัย", "เร่งความเร็วเพื่อให้ถึงที่หมายไวขึ้น"], correct: 1 },
+        { q: "ข้อใดคือการตรวจสอบความพร้อมของหม้อน้ำที่ถูกต้อง?", a: ["เช็คขณะเครื่องยังร้อนอยู่", "เช็คระดับน้ำในถังพักน้ำขณะเครื่องเย็น", "ไม่ต้องเช็คจนกว่าไฟเตือนจะขึ้น"], correct: 1 },
+        { q: "หากรถเกิดอาการ 'เหินน้ำ' (Hydroplaning) ผู้ขับขี่ควรทำอย่างไร?", a: ["เบรกกะทันหัน", "จับพวงมาลัยให้มั่น ค่อยๆ ถอนคันเร่ง ห้ามเบรกกะทันหัน", "หักพวงมาลัยอย่างรวดเร็ว"], correct: 1 },
+        { q: "การใช้ไฟสูงควรใช้ในสถานการณ์ใด?", a: ["ใช้ตลอดเวลาที่ขับตอนกลางคืน", "ใช้เมื่อไม่มีรถสวนทางมาและทางมืดมาก", "ใช้เมื่อขับตามหลังรถคันหน้า"], correct: 1 },
+        { q: "ผู้ขับขี่รถจักรยานยนต์ควรสวมหมวกนิรภัยแบบใดที่ปลอดภัยที่สุด?", a: ["หมวกครึ่งใบ", "หมวกกันน็อคแบบเต็มใบ", "หมวกอะไรก็ได้ที่มีสายรัด"], correct: 1 },
+        { q: "การเบรกรถจักรยานยนต์ที่ถูกต้องและปลอดภัยที่สุดคือข้อใด?", a: ["ใช้เบรกเท้าอย่างเดียว", "ใช้เบรกหน้าอย่างเดียว", "ใช้ทั้งเบรกหน้าและเบรกเท้าพร้อมกันอย่างนุ่มนวล"], correct: 2 },
+        { q: "ก่อนการเลี้ยวรถจักรยานยนต์ ควรเปิดสัญญาณไฟเลี้ยวก่อนกี่เมตร?", a: ["5 เมตร", "อย่างน้อย 30 เมตร", "10 เมตร"], correct: 1 },
+        { q: "การขับขี่รถจักรยานยนต์ผ่านบริเวณที่มีทรายหรือกรวดบนถนน ควรปฏิบัติอย่างไร?", a: ["เบรกให้รถหยุดสนิท", "ลดความเร็วและประคองรถให้ตั้งตรง ไม่เอียงรถ", "เร่งความเร็วเพื่อให้ผ่านไปไวๆ"], correct: 1 },
+        { q: "เมื่อยางรถจักรยานยนต์ระเบิดขณะขับขี่ ควรทำอย่างไร?", a: ["กำเบรกหน้าให้สุด", "จับแฮนด์ให้มั่น ค่อยๆ ลดความเร็วโดยใช้ Engine Brake ไม่เบรกกะทันหัน", "กระโดดลงจากรถ"], correct: 1 },
+        { q: "ข้อใดคือมารยาทที่ดีในการขับขี่ผ่านทางข้าม (ทางม้าลาย)?", a: ["บีบแตรไล่คนข้าม", "ชะลอความเร็วและหยุดให้คนข้ามถนน", "เร่งความเร็วเพื่อให้พ้นคนข้าม"], correct: 1 },
+        { q: "การขับรถช้าในช่องทางขวาผิดกฎหมายหรือไม่?", a: ["ไม่ผิดถ้าเราขับตามความเร็วที่กฎหมายกำหนด", "ผิด เพราะช่องขวามีไว้สำหรับรถที่ใช้ความเร็วมากกว่าหรือใช้ในการแซง", "ไม่ผิดถ้าไม่มีรถตามหลัง"], correct: 1 },
+        { q: "เมื่อถึงทางแยกที่ไม่มีสัญญาณไฟและไม่มีป้ายบังคับ รถคันใดมีสิทธิไปก่อน?", a: ["รถที่มาทางขวา", "รถที่คันใหญ่กว่า", "รถคันที่บีบแตรก่อน"], correct: 0 },
+        { q: "หากผู้ขับขี่มีอาการง่วงนอนขณะขับรถทางไกล วิธีแก้ที่ดีที่สุดคือข้อใด?", a: ["เปิดเพลงเสียงดังๆ", "ดื่มกาแฟปริมาณมาก", "จอดรถในที่ปลอดภัยและงีบหลับสัก 15-20 นาที"], correct: 2 },
+        { q: "การดื่มสุราจนมีปริมาณแอลกอฮอล์ในเลือดเกินเท่าใด ถือว่าเมาสุราตามกฎหมาย?", a: ["20 มิลลิกรัมเปอร์เซ็นต์", "50 มิลลิกรัมเปอร์เซ็นต์", "100 มิลลิกรัมเปอร์เซ็นต์"], correct: 1 }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    // เริ่มต้นหน้าจอ
+    window.onload = () => {
+        const name = localStorage.getItem('student_name') || "ผู้เข้าสอบ";
+        document.getElementById('user-name-display').innerText = name;
+        renderQuestions();
+    };
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        allQuestions.forEach((item, index) => {
+            const qDiv = document.createElement('div');
+            qDiv.className = `question-box ${index === 0 ? 'active' : ''}`;
+            qDiv.id = `q-box-${index}`;
+            qDiv.innerHTML = `
+                <div class="question-text">${index + 1}. ${item.q}</div>
+                <div class="options">
+                    ${item.a.map((opt, i) => `
+                        <div class="option" onclick="handleAnswer(${index}, ${i})">${opt}</div>
+                    `).join('')}
+                </div>
+            `;
+            container.appendChild(qDiv);
+        });
+    }
+
+    function handleAnswer(qIdx, selectedIdx) {
+        // ตรวจคะแนน
+        if (selectedIdx === allQuestions[qIdx].correct) {
+            score++;
+        }
+
+        // ไปข้อถัดไป
+        if (currentQ < allQuestions.length - 1) {
+            document.getElementById(`q-box-${currentQ}`).classList.remove('active');
+            currentQ++;
+            document.getElementById(`q-box-${currentQ}`).classList.add('active');
+            
+            // อัปเดต Progress
+            const progress = ((currentQ) / allQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('question-number').innerText = `ข้อที่ ${currentQ + 1}/${allQuestions.length}`;
+        } else {
+            // จบการสอบ
+            document.getElementById('progressFill').style.width = '100%';
+            showFinalResult();
+        }
+    }
+
+    function showFinalResult() {
+        document.getElementById('quiz-section').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+
+        const finalPercent = Math.round((score / allQuestions.length) * 100);
+        document.getElementById('final-score').innerText = score;
+
+        // บันทึกสถานะ Final Exam ลงเครื่อง
+        localStorage.setItem('final_exam_score', finalPercent);
+
+        const resultText = document.getElementById('result-text');
+        if (finalPercent >= 80) {
+            resultText.innerHTML = `<span style="color: #2ecc71;">ยอดเยี่ยมมาก! คุณสอบผ่านเกณฑ์</span><br>คุณได้รับคะแนน ${finalPercent}%`;
+        } else {
+            resultText.innerHTML = `<span style="color: #e74c3c;">เสียใจด้วย คุณยังไม่ผ่านเกณฑ์</span><br>คุณได้คะแนน ${finalPercent}% (เกณฑ์ผ่านคือ 80%)`;
+        }
+    }
+</script>
+
+</body>
+</html>
